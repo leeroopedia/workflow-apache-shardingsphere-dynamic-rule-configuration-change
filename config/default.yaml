@@ -1,0 +1,37 @@
+# Default configuration for the Dynamic Rule Configuration Change workflow.
+#
+# This file defines the initial shadow rule configuration used by the
+# workflow demonstration scripts. It mirrors the structure of a
+# ShardingSphere shadow rule YAML configuration.
+
+workflow:
+  name: dynamic_rule_configuration_change
+  database: my_db
+
+shadow_rule:
+  data_sources:
+    ds_shadow:
+      production_data_source_name: ds_prod
+      shadow_data_source_name: ds_shadow_0
+
+  tables:
+    t_order:
+      data_source_names:
+        - ds_shadow
+      shadow_algorithm_names:
+        - hint_algo
+        - column_algo
+
+  shadow_algorithms:
+    hint_algo:
+      type: SQL_HINT
+      props:
+        shadow: true
+    column_algo:
+      type: VALUE_MATCH
+      props:
+        column: is_shadow
+        operation: INSERT
+        value: "1"
+
+  default_shadow_algorithm_name: hint_algo
